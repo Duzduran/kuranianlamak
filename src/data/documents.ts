@@ -63,6 +63,15 @@ export const documents: SiteDocument[] = [
     pages: 9,
     addedAt: "2026-11-25",
     sourceUrl: "https://docs.google.com/document/d/1UCVxLXZVOhe97VRBSukOjsVjKgmhJMtY/edit"
+  },
+  {
+    slug: "bilal-aksoy-miras-elestirilere-cevap",
+    title: "Miras Ayetleri Eleştirilere Cevap",
+    author: "Bilal Aksoy",
+    description:
+      "Miras ayetlerine yöneltilen eleştirilere cevap; iki kız çocuğunun miras payının hesaplanması, miras hesap mimarisi ve geleneksel hesaplamaların ayet metniyle karşılaştırılması.",
+    pages: 4,
+    addedAt: "2026-11-29"
   }
 ];
 
