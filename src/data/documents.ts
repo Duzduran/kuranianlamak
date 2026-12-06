@@ -72,6 +72,78 @@ export const documents: SiteDocument[] = [
       "Miras ayetlerine yöneltilen eleştirilere cevap; iki kız çocuğunun miras payının hesaplanması, miras hesap mimarisi ve geleneksel hesaplamaların ayet metniyle karşılaştırılması.",
     pages: 4,
     addedAt: "2026-11-29"
+  },
+  {
+    slug: "bilal-aksoy-aydin-palm-elestirilere-cevap-1",
+    title: "Aydın Palm'ın Eleştirilerine Cevap — Bölüm 1/7",
+    author: "Bilal Aksoy",
+    description:
+      "Miras ayetlerinin orijinal Arapça metni ile tefsir ve ferâiz kayıtları arasındaki ayrımı ele alan cevap serisinin ilk bölümü.",
+    pages: 2,
+    addedAt: "2026-12-06"
+  },
+  {
+    slug: "bilal-aksoy-akademisyenlerle-gorusmeler-uc-ornek",
+    title: "Akademisyenlerle Görüşmelerden Üç Örnek",
+    author: "Bilal Aksoy",
+    description:
+      "Miras ayetlerindeki zamirlerin tercümesi, iki kız çocuğunun miras payı ve Nisâ 12’deki ifadeler üzerine akademisyenlerle yapılan üç görüşme örneği.",
+    pages: 2,
+    addedAt: "2026-12-06"
+  },
+  {
+    slug: "bilal-aksoy-aydin-palm-elestirilere-cevap-2",
+    title: "Aydın Palm'ın Eleştirilerine Cevap — Bölüm 2/7",
+    author: "Bilal Aksoy",
+    description:
+      "Tartışmanın dayanağı olan ayet metnini, yorum kayıtlarını ve miras hesaplamalarından önce ele alınması gereken soruları irdeleyen ikinci bölüm.",
+    pages: 2,
+    addedAt: "2026-12-06"
+  },
+  {
+    slug: "bilal-aksoy-aydin-palm-elestirilere-cevap-3",
+    title: "Aydın Palm'ın Eleştirilerine Cevap — Bölüm 3/7",
+    author: "Bilal Aksoy",
+    description:
+      "27/24 hesabının kaynağını, şart kategorilerini ve avliye öncesi geleneksel hesaplama ile önerilen hesaplamanın karşılaştırmasını ele alan üçüncü bölüm.",
+    pages: 3,
+    addedAt: "2026-12-06"
+  },
+  {
+    slug: "bilal-aksoy-aydin-palm-elestirilere-cevap-4",
+    title: "Aydın Palm'ın Eleştirilerine Cevap — Bölüm 4/7",
+    author: "Bilal Aksoy",
+    description:
+      "İki kız çocuğunun 7/12 miras payının aritmetik ortalama yoluyla belirlenmesini ve 3/5 önerisini matematiksel açıdan değerlendiren dördüncü bölüm.",
+    pages: 2,
+    addedAt: "2026-12-06"
+  },
+  {
+    slug: "bilal-aksoy-aydin-palm-elestirilere-cevap-5",
+    title: "Aydın Palm'ın Eleştirilerine Cevap — Bölüm 5/7",
+    author: "Bilal Aksoy",
+    description:
+      "7/12 payının tamamlayıcısı olan 5/12 payını ve diğer mirasçıların paylarındaki matematiksel ilişkiyi ele alan beşinci bölüm.",
+    pages: 2,
+    addedAt: "2026-12-06"
+  },
+  {
+    slug: "bilal-aksoy-aydin-palm-elestirilere-cevap-6",
+    title: "Aydın Palm'ın Eleştirilerine Cevap — Bölüm 6/7",
+    author: "Bilal Aksoy",
+    description:
+      "Kız çocuklarının miras paylarının erkek çocuklarına uygulandığı iddiasını ve ilgili hesaplama yöntemini inceleyen altıncı bölüm.",
+    pages: 2,
+    addedAt: "2026-12-06"
+  },
+  {
+    slug: "bilal-aksoy-aydin-palm-elestirilere-cevap-7",
+    title: "Aydın Palm'ın Eleştirilerine Cevap — Bölüm 7/7",
+    author: "Bilal Aksoy",
+    description:
+      "Ayetin bildirim şekli ile yorumlama biçimini tartışan, iki örnek miras hesabı talebi içeren cevap serisinin son bölümü.",
+    pages: 1,
+    addedAt: "2026-12-06"
   }
 ];
 
@@ -84,6 +156,6 @@ export const documentFiles = (slug: string) => ({
 // tarayıcı indirilen dosyaya "download" gibi genel bir ad verir.
 export const documentFileName = (doc: SiteDocument, ext: "docx" | "pdf") =>
   `${doc.author} - ${doc.title}`
-    .replace(/[\\/:*?"<>|]+/g, "")
+    .replace(/[\\/:*?"<>|]+/g, "-")
     .replace(/\s+/g, " ")
     .trim() + `.${ext}`;
