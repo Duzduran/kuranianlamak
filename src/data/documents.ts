@@ -144,6 +144,15 @@ export const documents: SiteDocument[] = [
       "Ayetin bildirim şekli ile yorumlama biçimini tartışan, iki örnek miras hesabı talebi içeren cevap serisinin son bölümü.",
     pages: 1,
     addedAt: "2026-12-06"
+  },
+  {
+    slug: "bilal-aksoy-miras-paylarinin-matematiksel-islevi",
+    title: "Miras Paylarının Bildirilmesinin Matematiksel İşlevi",
+    author: "Bilal Aksoy",
+    description:
+      "Miras ayetlerinde bildirilen payların, mirasçıların alacakları payı belirlemenin yanı sıra diğer mirasçıların bu payları alamama gerekçelerini de nasıl oluşturduğunu ele alan çalışma.",
+    pages: 2,
+    addedAt: "2026-12-12"
   }
 ];
 
