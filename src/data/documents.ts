@@ -153,6 +153,15 @@ export const documents: SiteDocument[] = [
       "Miras ayetlerinde bildirilen payların, mirasçıların alacakları payı belirlemenin yanı sıra diğer mirasçıların bu payları alamama gerekçelerini de nasıl oluşturduğunu ele alan çalışma.",
     pages: 2,
     addedAt: "2026-12-12"
+  },
+  {
+    slug: "bilal-aksoy-veledun-22-ana-delil-109-alt-delil",
+    title: "Nisâ 11 ve 12. Ayetlerinde Veledun Kelimesine İlişkin Deliller",
+    author: "Bilal Aksoy",
+    description:
+      "Veledun kelimesinin birli bildirimini, ayetlerdeki tekil, ikili ve çoğul kullanımlar üzerinden 22 ana delil ve 109 alt delille inceleyen çalışma.",
+    pages: 21,
+    addedAt: "2026-12-16"
   }
 ];
 
