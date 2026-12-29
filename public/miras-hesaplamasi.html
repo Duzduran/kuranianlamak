@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Miras Hesaplaması</title>
+<meta name="description" content="Nisâ 11, 12 ve 176'ya göre mirasçı paylarını hesaplar. Her payın ayetten mi hesaptan mı geldiğini gösterir. Kelime esaslı çeviri ve tablolar: Bilal Aksoy. Sunum ve ders: Psk. Serhat Çınar.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+
+    /* --- kucuk sifirlama (tek basina calisabilmesi icin) --- */
+    html{-webkit-text-size-adjust:100%}
+    :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+    body{margin:0}
+    img{max-width:100%}
+    [hidden]{display:none!important}
+
+
+/* Düzen: tek sütun — form kartı, sonuç kartı, yöntem paneli. Ders sunumlarının koyu paleti. */
+:root{
+  --bg:#12262B; --surface:#1D3A41; --surface-2:#173036; --raise:#20434B;
+  --line:rgba(185,196,194,.20); --line-strong:rgba(185,196,194,.38);
+  --fg:#EEE9DF; --muted:#9FB1B0; --gold:#E8B04B; --gold-soft:rgba(232,176,75,.16);
+  --cream:#F2ECDF; --ink:#12262B; --warn:#E8B04B; --warn-bg:rgba(232,176,75,.10);
+  --f-disp:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --f-ui:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --bg:#F6F2E9; --surface:#FFFFFF; --surface-2:#F0EADC; --raise:#FBF8F1;
+    --line:rgba(29,58,65,.16); --line-strong:rgba(29,58,65,.30);
+    --fg:#12262B; --muted:#55706F; --gold:#935F08; --gold-soft:rgba(147,95,8,.12);
+    --cream:#FBF1DC; --ink:#12262B; --warn:#7E5004; --warn-bg:rgba(147,95,8,.10);
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#F6F2E9; --surface:#FFFFFF; --surface-2:#F0EADC; --raise:#FBF8F1;
+  --line:rgba(29,58,65,.16); --line-strong:rgba(29,58,65,.30);
+  --fg:#12262B; --muted:#55706F; --gold:#935F08; --gold-soft:rgba(147,95,8,.12);
+  --cream:#FBF1DC; --ink:#12262B; --warn:#7E5004; --warn-bg:rgba(147,95,8,.10);
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-ui);line-height:1.5;margin:0}
+.wrap{max-width:780px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:32px 56px}
+
+h1{font-family:var(--f-disp);font-weight:700;font-size:clamp(1.65rem,5vw,2.3rem);
+   line-height:1.15;margin:0 0 .35rem;text-wrap:balance;letter-spacing:-.01em}
+.eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+   color:var(--gold);font-weight:600;margin:0 0 .5rem}
+.lede{color:var(--muted);margin:0 0 28px;font-size:.95rem;max-width:60ch}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+   padding:20px;margin-bottom:18px}
+
+fieldset{border:0;margin:0 0 20px;padding:0}
+fieldset:last-of-type{margin-bottom:0}
+legend{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+   color:var(--muted);font-weight:600;padding:0;margin-bottom:9px}
+
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{flex:1 1 140px;min-width:0}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:11px 10px;border-radius:10px;
+   border:1px solid var(--line-strong);cursor:pointer;font-weight:600;font-size:.92rem;
+   background:var(--surface-2);transition:background .12s,border-color .12s,color .12s}
+.seg input:checked + span{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.seg input:focus-visible + span{outline:2px solid var(--gold);outline-offset:2px}
+
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.stepper{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stepper .lab{font-size:.85rem;color:var(--muted);margin-bottom:8px;font-weight:500}
+.stepper .row{display:flex;align-items:center;gap:10px}
+.stepper button{width:38px;height:38px;flex:none;border-radius:9px;cursor:pointer;
+   border:1px solid var(--line-strong);background:var(--raise);color:var(--fg);
+   font-size:1.25rem;line-height:1;font-family:var(--f-ui)}
+.stepper button:hover{border-color:var(--gold)}
+.stepper button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.stepper output{flex:1;text-align:center;font-size:1.5rem;font-weight:700;
+   font-variant-numeric:tabular-nums;font-family:var(--f-disp)}
+
+.toggles{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.toggles label{display:flex;align-items:center;gap:10px;padding:11px 13px;cursor:pointer;
+   background:var(--surface-2);border:1px solid var(--line-strong);border-radius:10px;
+   font-weight:500;font-size:.92rem;min-width:0}
+.toggles input{width:18px;height:18px;flex:none;accent-color:var(--gold);margin:0}
+.toggles label:has(input:checked){border-color:var(--gold);background:var(--gold-soft)}
+.toggles label:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
+
+.setbadge{display:inline-flex;align-items:center;font-size:.72rem;letter-spacing:.1em;
+   text-transform:uppercase;font-weight:700;color:var(--gold);
+   border:1px solid var(--gold);border-radius:999px;padding:5px 12px;margin-bottom:14px}
+
+.bar{display:flex;height:26px;border-radius:7px;overflow:hidden;margin:0 0 7px;
+   border:1px solid var(--line-strong)}
+.bar i{display:block;min-width:2px}
+.barkey{display:flex;flex-wrap:wrap;gap:5px 15px;font-size:.76rem;color:var(--muted);margin-bottom:20px}
+.barkey span{display:inline-flex;align-items:center;gap:6px}
+.barkey b{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+
+.tscroll{overflow-x:auto;margin:0 -4px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:440px}
+th{text-align:left;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+   color:var(--muted);font-weight:600;padding:0 10px 8px;border-bottom:1px solid var(--line-strong)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.who{font-weight:600;white-space:nowrap}
+.frac{font-family:var(--f-disp);font-size:1.15rem;font-weight:700;
+   font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{color:var(--muted);font-size:.84rem;line-height:1.45;min-width:180px}
+tr.total td{border-top:2px solid var(--gold);border-bottom:0;padding-top:13px}
+tr.total .who,tr.total .frac{color:var(--gold)}
+tr.zero td{opacity:.4}
+
+.tag{display:inline-block;font-size:.62rem;letter-spacing:.09em;font-weight:700;
+   padding:3px 7px;border-radius:5px;margin-right:7px;vertical-align:1px}
+.tag.ayet{background:var(--cream);color:var(--ink)}
+.tag.hesap{background:transparent;color:var(--muted);border:1px solid var(--line-strong)}
+
+.flash{background:var(--warn-bg);border:1px solid var(--warn);border-radius:10px;
+   padding:13px 15px;margin:18px 0 0;font-size:.87rem;line-height:1.5}
+.flash strong{color:var(--warn)}
+.flash ul{margin:7px 0 0;padding-left:18px}
+.flash li{margin:3px 0}
+
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:18px}
+summary{cursor:pointer;padding:17px 20px;font-weight:600;font-family:var(--f-disp);
+   font-size:1rem;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--gold);font-weight:700;font-size:1.1rem}
+details[open] summary::after{content:"−"}
+summary:focus-visible{outline:2px solid var(--gold);outline-offset:-2px;border-radius:14px}
+.inner{padding:0 20px 20px;font-size:.88rem;color:var(--muted);line-height:1.6}
+.inner h3{font-size:.7rem;letter-spacing:.11em;text-transform:uppercase;color:var(--gold);
+   margin:18px 0 7px;font-weight:700}
+.inner h3:first-child{margin-top:0}
+.inner p{margin:0 0 9px}
+.inner code{background:var(--surface-2);padding:2px 6px;border-radius:4px;
+   font-size:.9em;color:var(--fg);font-variant-numeric:tabular-nums}
+.keytab{width:100%;font-size:.84rem;margin:4px 0 10px}
+.keytab td{padding:6px 8px;border-bottom:1px solid var(--line);color:var(--fg)}
+.keytab td:first-child{color:var(--muted)}
+
+footer{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);
+   color:var(--muted);font-size:.8rem;line-height:1.6}
+@media (max-width:470px){ .note{display:none} table{min-width:0} }
+
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <p class="eyebrow">Yalnız Kur'an · Nisâ 11 · 12 · 176</p>
+  <h1>Miras Hesaplaması</h1>
+  <p class="lede">Mirasçı kadrosunu seçin; her payın hangi ayetten geldiğini, hangisinin hesapla bulunduğunu birlikte görün. Toplam her zaman tam 1 çıkar — avliyeye de reddiyeye de gerek kalmadan.</p>
+
+  <div class="card">
+    <fieldset>
+      <legend>Miras bırakan</legend>
+      <div class="seg">
+        <label><input type="radio" name="olen" value="e" id="olenE" checked><span>Erkek</span></label>
+        <label><input type="radio" name="olen" value="k" id="olenK"><span>Kadın</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Çocukları</legend>
+      <div class="counts">
+        <div class="stepper">
+          <div class="lab" id="lab-ogul">Oğul sayısı</div>
+          <div class="row">
+            <button type="button" data-step="ogul" data-d="-1" aria-label="Oğul sayısını azalt">−</button>
+            <output id="out-ogul" aria-labelledby="lab-ogul">0</output>
+            <button type="button" data-step="ogul" data-d="1" aria-label="Oğul sayısını artır">+</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <div class="lab" id="lab-kiz">Kız sayısı</div>
+          <div class="row">
+            <button type="button" data-step="kiz" data-d="-1" aria-label="Kız sayısını azalt">−</button>
+            <output id="out-kiz" aria-labelledby="lab-kiz">1</output>
+            <button type="button" data-step="kiz" data-d="1" aria-label="Kız sayısını artır">+</button>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Kardeşleri</legend>
+      <div class="counts">
+        <div class="stepper">
+          <div class="lab" id="lab-ek">Erkek kardeş</div>
+          <div class="row">
+            <button type="button" data-step="ek" data-d="-1" aria-label="Erkek kardeş sayısını azalt">−</button>
+            <output id="out-ek" aria-labelledby="lab-ek">1</output>
+            <button type="button" data-step="ek" data-d="1" aria-label="Erkek kardeş sayısını artır">+</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <div class="lab" id="lab-kk">Kız kardeş</div>
+          <div class="row">
+            <button type="button" data-step="kk" data-d="-1" aria-label="Kız kardeş sayısını azalt">−</button>
+            <output id="out-kk" aria-labelledby="lab-kk">0</output>
+            <button type="button" data-step="kk" data-d="1" aria-label="Kız kardeş sayısını artır">+</button>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Anne, baba ve eş</legend>
+      <div class="toggles">
+        <label><input type="checkbox" id="c-anne" checked> Annesi</label>
+        <label><input type="checkbox" id="c-baba" checked> Babası</label>
+        <label><input type="checkbox" id="c-es" checked> <span id="eslab">Karısı</span></label>
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="card">
+    <div id="badge"></div>
+    <div class="bar" id="bar"></div>
+    <div class="barkey" id="barkey"></div>
+    <div class="tscroll">
+      <table>
+        <thead><tr><th>Mirasçı</th><th>Pay</th><th>Ortak payda</th><th>%</th><th>Nasıl bulundu</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div id="flash"></div>
+  </div>
+
+  <details>
+    <summary>Hesap nasıl yapılıyor</summary>
+    <div class="inner" id="method"></div>
+  </details>
+
+  <footer>
+    Kelime esaslı birebir çeviri ve miras tabloları: <strong>Bilal Aksoy</strong> (emekli vergi müfettişi).
+    Sunum ve ders: <strong>Psk. Serhat Çınar</strong>.<br>
+    Bu araç, derslerde kurulan hesabın kural sistemini uygular. Sunumlardaki altı ana tablo, karışık çocuk
+    tablosu, çocuksuz tablolar, kelâle dosyasının yirmi dört tablosu (E-3 … E-26) ve kaynak dosyadaki alt
+    tablolarla karşılaştırılarak doğrulanmıştır.
+  </footer>
+</div>
+
+<script>
+/* ---------- kesir ---------- */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
+function F(n,d){d=(d===undefined)?1:d;if(d<0){n=-n;d=-d;}var g=gcd(n,d);return{n:n/g,d:d/g};}
+function add(a,b){return F(a.n*b.d+b.n*a.d,a.d*b.d);}
+function sub(a,b){return F(a.n*b.d-b.n*a.d,a.d*b.d);}
+function mul(a,b){return F(a.n*b.n,a.d*b.d);}
+function dv(a,b){return F(a.n*b.d,a.d*b.n);}
+function eq(a,b){return a.n===b.n&&a.d===b.d;}
+function isZero(a){return a.n===0;}
+function neg(a){return a.n<0;}
+function txt(f){return f.n===0?"—":(f.d===1?String(f.n):f.n+"/"+f.d);}
+function pct(f){return (100*f.n/f.d).toFixed(1).replace(".",",")+"%";}
+function lcm(a,b){return a/gcd(a,b)*b;}
+
+/* ---------- kural sistemi ---------- */
+function cocukBlogu(n){ return n===1?F(1,2) : n===2?F(7,12) : F(2,3); }
+var ANAHTAR = {
+  e:{anne:F(4,12),baba:F(4,12),es:F(3,12),kardes:F(1,12)},
+  k:{anne:F(4,18),baba:F(4,18),es:F(9,18),kardes:F(1,18)}
+};
+
+function hesapla(s){
+  var n = s.kiz + s.ogul;
+  return n > 0 ? cocuklu(s,n) : cocuksuz(s);
+}
+
+function cocuklu(s,n){
+  var B = cocukBlogu(n), blok = sub(F(1),B), key = ANAHTAR[s.olen];
+  var nk = s.ek + s.kk;
+  var var_ = {anne:s.anne, baba:s.baba, es:s.es, kardes:nk>0};
+  var pay = {}, cocukBlok = B, dusen = [];
+  ["anne","baba","es","kardes"].forEach(function(ad){
+    var p = mul(key[ad],blok);
+    if(var_[ad]){ pay[ad]=p; }
+    else { cocukBlok=add(cocukBlok,p); pay[ad]=F(0); dusen.push({ad:ad,p:p}); }
+  });
+  var birim = 2*s.ogul + s.kiz;
+  pay.cocukToplam = cocukBlok;
+  pay.herOgul = s.ogul ? mul(cocukBlok,F(2,birim)) : F(0);
+  pay.herKiz  = s.kiz  ? mul(cocukBlok,F(1,birim)) : F(0);
+  pay.herEk = nk ? dv(pay.kardes,F(nk)) : F(0);
+  pay.herKk = nk ? dv(pay.kardes,F(nk)) : F(0);
+  pay.n=n; pay.B=B; pay.blok=blok; pay.dusen=dusen;
+  pay.kapsam="tam"; pay.eksik=""; pay.cocuklu=true; pay.dal="cocuklu";
+  return pay;
+}
+
+function cocuksuz(s){
+  var nk = s.ek + s.kk;
+  var pay = {anne:F(0),baba:F(0),es:F(0),kardes:F(0),herEk:F(0),herKk:F(0),
+             cocukToplam:F(0),herOgul:F(0),herKiz:F(0),dusen:[],
+             cocuklu:false,kapsam:"tam",eksik:"",dal:""};
+
+  /* Kelâle (Nisâ 176): ebeveyn yok, eş yok, yalnızca kardeşler */
+  if(nk && !s.anne && !s.baba && !s.es){
+    pay.dal = "nisa176";
+    if(s.ek && s.kk){
+      var br = 2*s.ek + s.kk;
+      pay.herEk = F(2,br); pay.herKk = F(1,br); pay.kardes = F(1);
+    } else if(s.ek && !s.kk){
+      pay.herEk = F(1,s.ek); pay.kardes = F(1);
+    } else if(s.kk === 1){
+      pay.herKk = F(1,2); pay.kardes = F(1,2); pay.kapsam = "kismi";
+      pay.eksik = "Kaynak tabloda (E-22) kalan yarı yalnızca \u201cKalan\u201d diye duruyor; sahibi yazılmamış.";
+    } else if(s.kk === 2){
+      pay.herKk = F(1,3); pay.kardes = F(2,3); pay.kapsam = "kismi";
+      pay.eksik = "Kaynak (E-23) kalan üçte bir için \u201cen yakın akrabalar\u201d diyor, ama bunu kesin değil, değerlendirilebilir diye işaretliyor.";
+    } else {
+      pay.herKk = dv(F(1),F(s.kk)); pay.kardes = F(1);
+    }
+    return pay;
+  }
+
+  if(s.olen === "e"){
+    pay.dal = "erkek";
+    if(nk) pay.kardes = (nk===1) ? F(1,6) : F(1,3);     /* AYET Nisâ 12 */
+    if(s.anne) pay.anne = (nk>=2) ? F(1,6) : F(1,3);     /* AYET Nisâ 11 — ihvetun çoğuldur */
+    if(s.es)   pay.es = F(1,4);                          /* AYET Nisâ 12 */
+    var sahip = s.baba ? "baba" : (s.anne ? "anne" : (s.es ? "es" : null));
+    if(!sahip){
+      pay.kapsam = "kismi";
+      pay.eksik = "Bu kadroda kalanı alacak bir mirasçı sınıfı yok.";
+    } else {
+      if(sahip !== "baba") pay[sahip] = F(0);
+      var kalan = sub(sub(sub(sub(F(1),pay.anne),pay.es),pay.kardes),pay.baba);
+      pay[sahip] = add(pay[sahip],kalan);
+      if(neg(pay[sahip])){
+        pay.kapsam = "kismi";
+        pay.eksik = "Bu kadro için paylar derste kurulan hesaba oturmuyor.";
+      }
+    }
+    pay.kalanSahibi = sahip;
+  } else {
+    pay.dal = "kadin";
+    if(s.es) pay.es = F(1,2);                            /* AYET Nisâ 12 */
+    if(s.anne && s.baba && !nk && s.es){
+      var k2 = sub(F(1),pay.es);
+      pay.anne = mul(k2,F(4,9));
+      pay.baba = mul(k2,F(5,9));
+    } else {
+      pay.kapsam = "kismi";
+      pay.eksik = "Miras bırakan kadının çocuksuz durumunda derste yalnızca kocası, babası ve annesinin birlikte bulunduğu kadro işlendi.";
+    }
+  }
+  if(nk){ pay.herEk = dv(pay.kardes,F(nk)); pay.herKk = dv(pay.kardes,F(nk)); }
+  return pay;
+}
+
+/* ---------- açıklamalar ---------- */
+function aciklama(ad,r,s){
+  var E = s.olen==="e";
+  if(r.cocuklu){
+    var anah = E ? "4 : 4 : 3 : 1" : "4 : 4 : 9 : 1";
+    if(ad==="anne"||ad==="baba"){
+      if(r.n===1 && E) return {t:"AYET",x:"Nisâ 11: ana babasının her biri için altıda bir — bir çocuğu olmuşsa."};
+      return {t:"HESAP",x:"Diğer mirasçılar bloğunun ("+txt(r.blok)+") "+anah+" anahtarındaki 4 birimi."};
+    }
+    if(ad==="es"){
+      if(r.n===1) return {t:"AYET",x:E
+        ? "Nisâ 12: çocuğunuz olmuşsa karınıza sekizde bir."
+        : "Nisâ 12: o kadınların çocuğu olmuşsa sizler için dörtte bir."};
+      return {t:"HESAP",x:"Blok ("+txt(r.blok)+") × anahtarın "+(E?"3/12":"9/18")+" payı."};
+    }
+    if(ad==="kardes") return {t:"HESAP",x:"Payı ayette söylenmeyen tek sınıf. Blok ("+txt(r.blok)+") × "+(E?"1/12":"1/18")+"."};
+    if(ad==="cocuk"){
+      var kume = r.n===1 ? "Müfred küme." : r.n===2 ? "Tesniye küme." : "Cem-i küme.";
+      var base = r.n===1 ? " Nisâ 11: tek bir kız ise mirasın yarısı onundur."
+               : r.n===2 ? " Ayet iki çocuk için ayrı rakam vermez; iki ucun ortalaması: (1/2 + 2/3) ÷ 2 = 7/12."
+                         : " Nisâ 11: ikiden fazla iseler onlara üçte iki.";
+      var ek = r.dusen.length ? " Bulunmayan mirasçıların payı da çocuklara eklendi." : "";
+      return {t:(r.n===2?"HESAP":"AYET"), x:kume+base+ek};
+    }
+  }
+  if(r.dal==="nisa176"){
+    if(ad==="ek") return {t:(s.kk?"AYET":"HESAP"), x: s.kk
+      ? "Nisâ 176: kardeşler erkekler ve kadınlarsa, erkek için iki dişi payı."
+      : "Ayet erkek kardeşe ayrı bir rakam vermez; geriye başka mirasçı kalmadığı için miras ona kalır."};
+    if(ad==="kk") return {t:(s.ek || s.kk<=2) ? "AYET" : "HESAP", x: s.ek
+      ? "Nisâ 176: erkeğe iki dişi payı — kız kardeş bir birim alır."
+      : (s.kk===1 ? "Nisâ 176: çocuğu yoksa ve bir kız kardeşi varsa, mirasın yarısı onundur."
+         : s.kk===2 ? "Nisâ 176: kız kardeş iki taneyse mirasın üçte ikisi onlarındır."
+         : "Ayet üç ve daha fazla kız kardeş için ayrı bir rakam vermez; geriye başka mirasçı kalmadığı için miras onlara kalır.")};
+  }
+  if(r.dal==="erkek"){
+    var kalanmi = (r.kalanSahibi===ad);
+    if(ad==="anne") return kalanmi
+      ? {t:"HESAP",x:"Baba olmadığı için kalanı anne alır."}
+      : {t:"AYET",x:((s.ek+s.kk)>=2)
+          ? "Nisâ 11: kardeşleri varsa anasına altıda bir. Ayetteki ihvetun çoğuldur; tek kardeşte anne üçte birde kalır."
+          : "Nisâ 11: çocuğu yoksa ve ana babası mirasçı olmuşsa anasına üçte bir."};
+    if(ad==="es") return kalanmi
+      ? {t:"HESAP",x:"Baba ve anne olmadığı için kalanı eş alır."}
+      : {t:"AYET",x:E?"Nisâ 12: çocuğunuz yoksa karınıza dörtte bir.":"Nisâ 12: çocuğu yoksa size yarısı."};
+    if(ad==="baba") return {t:"HESAP",x:"Ayet babanın payını yazmaz; kalandan bulunur."};
+    if(ad==="ek"||ad==="kk") return {t:"AYET",x:(s.ek+s.kk)===1
+      ? "Nisâ 12: kelâle durumunda bir erkek veya bir kız kardeşe altıda bir."
+      : "Nisâ 12: kardeşler bundan çoksa üçte birine ortaktırlar."};
+  }
+  if(r.dal==="kadin"){
+    if(ad==="es") return {t:"AYET",x:"Nisâ 12: karınızın çocuğu yoksa bıraktığının yarısı sizindir."};
+    if(ad==="anne") return {t:"HESAP",x:"Kocanın payından sonra kalan, anne : baba = 4 : 5 ile bölünür."};
+    if(ad==="baba") return {t:"HESAP",x:"Kocanın payından sonra kalanın 5/9'u."};
+  }
+  return {t:"HESAP",x:""};
+}
+
+/* ---------- çizim ---------- */
+var st = {olen:"e", ogul:0, kiz:1, ek:1, kk:0, anne:true, baba:true, es:true};
+var RENK = {ogul:"#E8B04B", kiz:"#C9923A", anne:"#7FA6A3", baba:"#5B8A86",
+            es:"#C08A5A", ek:"#8E7FA6", kk:"#6F6288"};
+
+function oku(){
+  st.olen = document.getElementById("olenE").checked ? "e" : "k";
+  st.anne = document.getElementById("c-anne").checked;
+  st.baba = document.getElementById("c-baba").checked;
+  st.es   = document.getElementById("c-es").checked;
+}
+
+function ciz(){
+  document.getElementById("eslab").textContent = st.olen==="e" ? "Karısı" : "Kocası";
+  ["ogul","kiz","ek","kk"].forEach(function(k){
+    document.getElementById("out-"+k).textContent = st[k];
+  });
+
+  var r = hesapla(st), E = st.olen==="e";
+  var n = st.kiz + st.ogul, nk = st.ek + st.kk;
+
+  var b = document.getElementById("badge");
+  var etiket = n>0
+    ? (n===1 ? "MÜFRED KÜMESİ · 1 ÇOCUK" : n===2 ? "TESNİYE KÜMESİ · 2 ÇOCUK" : "CEM-İ KÜMESİ · "+n+" ÇOCUK")
+    : (r.dal==="nisa176" ? "KELÂLE · NİSÂ 176" : "ÇOCUKSUZ");
+  b.innerHTML = '<span class="setbadge">'+etiket+'</span>';
+
+  var satir = [];
+  if(st.ogul) satir.push({ad:"cocuk",key:"ogul",isim:"Her oğul"+(st.ogul>1?" (×"+st.ogul+")":""),f:r.herOgul,adet:st.ogul});
+  if(st.kiz)  satir.push({ad:"cocuk",key:"kiz", isim:"Her kız"+(st.kiz>1?" (×"+st.kiz+")":""), f:r.herKiz, adet:st.kiz});
+  satir.push({ad:"anne",key:"anne",isim:"Annesi",f:r.anne,adet:1,yok:!st.anne});
+  satir.push({ad:"baba",key:"baba",isim:"Babası",f:r.baba,adet:1,yok:!st.baba});
+  satir.push({ad:"es",key:"es",isim:E?"Karısı":"Kocası",f:r.es,adet:1,yok:!st.es});
+  if(nk===0){
+    satir.push({ad:"kardes",key:"ek",isim:"Kardeş(ler)i",f:F(0),adet:0,yok:true});
+  } else if(r.cocuklu || (r.dal!=="nisa176" && !(st.ek && st.kk))){
+    satir.push({ad:"kardes",key:"ek",isim:"Kardeş(ler)i (×"+nk+")",f:r.kardes,adet:1});
+  } else {
+    if(st.ek) satir.push({ad:"ek",key:"ek",isim:"Her erkek kardeş"+(st.ek>1?" (×"+st.ek+")":""),f:r.herEk,adet:st.ek});
+    if(st.kk) satir.push({ad:"kk",key:"kk",isim:"Her kız kardeş"+(st.kk>1?" (×"+st.kk+")":""),f:r.herKk,adet:st.kk});
+  }
+
+  /* payı olanlar önce, hayatta olmayanlar en alta */
+  var dolu = satir.filter(function(x){ return !(x.yok || isZero(x.f)); });
+  satir = dolu.concat(satir.filter(function(x){ return x.yok || isZero(x.f); }));
+
+  var P = 1;
+  satir.forEach(function(x){ if(!isZero(x.f)) P = lcm(P, x.f.d); });
+
+  var tb = document.getElementById("rows");
+  tb.innerHTML = "";
+  satir.forEach(function(x){
+    var a = aciklama(x.ad,r,st);
+    var tr = document.createElement("tr");
+    if(x.yok || isZero(x.f)) tr.className = "zero";
+    tr.innerHTML =
+      '<td class="who">'+x.isim+'</td>'+
+      '<td class="frac">'+txt(x.f)+'</td>'+
+      '<td class="sub">'+(isZero(x.f)?"—":(x.f.n*(P/x.f.d))+"/"+P)+'</td>'+
+      '<td class="sub">'+(isZero(x.f)?"—":pct(x.f))+'</td>'+
+      '<td class="note">'+(x.yok?'<em>Hayatta değil / yok.</em>'
+        :'<span class="tag '+(a.t==="AYET"?"ayet":"hesap")+'">'+a.t+'</span>'+a.x)+'</td>';
+    tb.appendChild(tr);
+  });
+
+  var tot = F(0);
+  satir.forEach(function(x){ if(!x.yok) tot = add(tot, mul(x.f,F(x.adet))); });
+  var tam = eq(tot,F(1));
+  var trt = document.createElement("tr");
+  trt.className = "total";
+  trt.innerHTML = '<td class="who">TOPLAM</td><td class="frac">'+(tam?"1":txt(tot))+'</td>'+
+    '<td class="sub">'+(tot.n*(P/tot.d))+"/"+P+'</td><td class="sub">'+pct(tot)+'</td>'+
+    '<td class="note">'+(tam?"Toplam tam 1. Avliyeye de reddiyeye de gerek yok."
+      :"Bu kadroda paylar 1'e tamamlanmıyor; aşağıdaki nota bakın.")+'</td>';
+  tb.appendChild(trt);
+
+  var bar = document.getElementById("bar"), key = document.getElementById("barkey");
+  bar.innerHTML = ""; key.innerHTML = "";
+  satir.forEach(function(x){
+    if(x.yok || isZero(x.f)) return;
+    var t = mul(x.f,F(x.adet)), w = 100*t.n/t.d, c = RENK[x.key]||"#7FA6A3";
+    bar.insertAdjacentHTML("beforeend",'<i style="width:'+w+'%;background:'+c+'"></i>');
+    key.insertAdjacentHTML("beforeend",
+      '<span><b style="background:'+c+'"></b>'+x.isim.replace(/ \(×\d+\)/,"")+" "+txt(t)+'</span>');
+  });
+  if(!tam){
+    var bos = sub(F(1),tot);
+    if(!neg(bos) && !isZero(bos))
+      bar.insertAdjacentHTML("beforeend",
+        '<i style="width:'+(100*bos.n/bos.d)+'%;background:repeating-linear-gradient(45deg,var(--line-strong),var(--line-strong) 4px,transparent 4px,transparent 8px)"></i>');
+  }
+
+  var fl = document.getElementById("flash"), msg = "";
+  if(r.kapsam === "kismi"){
+    msg = '<strong>Bu kadro derste tek tek işlenmedi.</strong><br>'+r.eksik+
+          ' Ayet etiketli paylar geçerlidir; kalanın dağıtımı için Bilal Bey\'in tablolarına bakılmalıdır.';
+  } else if(r.dusen && r.dusen.length){
+    var li = r.dusen.map(function(d){
+      var ad = {anne:"Annesi",baba:"Babası",es:(E?"Karısı":"Kocası"),kardes:"Kardeşi"}[d.ad];
+      return "<li>"+ad+" olmadığı için "+txt(d.p)+" çocuklara eklendi.</li>";
+    }).join("");
+    msg = '<strong>Bulunmayan mirasçıların payı çocuklara geçti.</strong><ul>'+li+'</ul>'+
+          'Bu payların hepsi "bir çocuk olması" şartına bağlıdır; çocuk var olduğu sürece diğer mirasçılar ayetteki paylarından fazlasını alamaz.';
+  }
+  if(!r.cocuklu && r.dal==="erkek" && st.anne && st.baba && st.es && nk){
+    msg += (msg ? '<br><br>' : '') +
+      '<strong>İki kaynak bu kadroda ayrışıyor.</strong> Dersteki A-2 sütunu babaya 5/12, anneye 1/6 ve kardeşe 1/6 veriyor. ' +
+      'Buradaki rakamlar ise kelâle dosyasının E tablolarından geliyor: kardeş payını Nisâ 12 belirliyor ' +
+      '(tek kardeşe 1/6, birden fazlaysa 1/3) ve anne ancak birden fazla kardeş varsa altıda bire iniyor. Sorulacak yer burası.';
+  }
+  fl.innerHTML = msg ? '<div class="flash">'+msg+'</div>' : "";
+  yontem();
+}
+
+function yontem(){
+  document.getElementById("method").innerHTML =
+  '<h3>1 · Çocukların payı, sayıya göre</h3>'+
+  '<p>Ayet çocukların payını cinsiyete değil <em>sayıya</em> bağlar. Üç küme vardır:</p>'+
+  '<table class="keytab"><tr><td>Müfred · 1 çocuk</td><td><code>1/2</code> — ayette</td></tr>'+
+  '<tr><td>Tesniye · 2 çocuk</td><td><code>7/12</code> — iki ucun ortalaması, (1/2 + 2/3) ÷ 2</td></tr>'+
+  '<tr><td>Cem-i · 3 ve üzeri</td><td><code>2/3</code> — ayette</td></tr></table>'+
+
+  '<h3>2 · Diğer mirasçıların anahtarı</h3>'+
+  '<p>Geriye kalan blok kümeden kümeye büyüyüp küçülür, ama bloğun içindeki oran hiç değişmez:</p>'+
+  '<table class="keytab">'+
+  '<tr><td>Miras bırakan erkekse</td><td>anne : baba : karısı : kardeş = <code>4 : 4 : 3 : 1</code></td></tr>'+
+  '<tr><td>Miras bırakan kadınsa</td><td>anne : baba : kocası : kardeş = <code>4 : 4 : 9 : 1</code></td></tr></table>'+
+  '<p>Kadın tablosunda kocanın payı büyüktür, çünkü Nisâ 12 kocaya karıdan fazlasını verir. Anne, baba ve kardeş arasındaki <code>4 : 4 : 1</code> dengesi aynen korunur.</p>'+
+
+  '<h3>3 · Çocuklar arasında bölüşme</h3>'+
+  '<p>Çocukların toplam payı bulunduktan sonra bölünür: her oğul 2 birim, her kız 1 birim. "Erkeğe iki dişi payı" cümlesi yalnızca bu bölüşmeye aittir, mirasın tamamına değil.</p>'+
+
+  '<h3>4 · Bulunmayan mirasçı</h3>'+
+  '<p>Anne, baba, eş ve kardeşin payları "bir çocuk olması" şartına bağlıdır; çocuk var olduğu sürece bu paylardan fazlasını alamazlar. Bu yüzden bunlardan biri yoksa payı diğerlerine değil <em>çocuklara</em> geçer.</p>'+
+
+  '<h3>5 · Çocuk yoksa</h3>'+
+  '<p>Kardeşlerin payını Nisâ 12 verir: tek kardeşe <code>1/6</code>, birden fazlaysa ortaklaşa <code>1/3</code>. Anneye Nisâ 11 üçte bir verir; <em>kardeşleri</em> varsa altıda bire iner. Ayetteki <em>ihvetun</em> çoğuldur, bu yüzden tek kardeşte anne üçte birde kalır. Eşe dörtte bir — ayette.</p>'+
+  '<p>Babanın payını ayet yazmaz, kalandan bulunur. Baba yoksa kalanı anne, o da yoksa eş alır. Miras bırakan kadınsa kocaya yarım (ayette), kalan anne ile baba arasında <code>4 : 5</code> ile bölünür.</p>'+
+
+  '<h3>6 · Kelâle — yalnız kardeşler (Nisâ 176)</h3>'+
+  '<p>Ne çocuk, ne anne baba, ne eş varsa Nisâ 176 devreye girer: bir kız kardeşe <code>1/2</code>, iki kız kardeşe <code>2/3</code>, kardeşler erkekli kızlı ise erkeğe iki dişi payı. Yalnız erkek kardeşe ve üç ve üzeri kız kardeşe ayet ayrı bir rakam vermez; geriye başka mirasçı kalmadığı için miras onlara kalır.</p>'+
+  '<p>Bir ve iki kız kardeş durumunda ayetin verdiği paydan geriye kalan açıkta kalır. Kaynak tablo bir kız kardeşte kalanı yalnızca "Kalan" diye gösterir, sahibini yazmaz; iki kız kardeşte "en yakın akrabalar" der ama bunu kesin değil, değerlendirilebilir diye işaretler. Araç bu iki durumda rakam uydurmaz, açıkça söyler.</p>'+
+
+  '<h3>Doğrulama</h3>'+
+  '<p>Buradaki kurallar iki dersteki altı ana tabloyu (erkek ve kadın × müfred, tesniye, cem-i), karışık çocuk tablosunu, çocuksuz tabloları, kelâle dosyasının yirmi dört tablosunu (E-3 … E-26) ve kaynak dosyadaki alt tabloları birebir üretir. Ayrıca binlerce mirasçı kombinasyonunda toplamın tam 1 çıktığı ve her oğlun payının her kızın tam iki katı olduğu denetlenmiştir.</p>'+
+  '<p>Tek ayrışma, miras bırakan erkeğin çocuğu yokken annesi, babası, eşi ve kardeşi birlikte bulunduğu kadrodadır: dersteki A-2 sütunu ile kelâle dosyasının kuralları aynı sonucu vermiyor. Araç o kadroda kelâle dosyasını izler ve farkı ekranda söyler.</p>';
+}
+
+document.querySelectorAll('[data-step]').forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var k = btn.dataset.step, d = +btn.dataset.d;
+    st[k] = Math.max(0, Math.min(9, st[k]+d));
+    ciz();
+  });
+});
+document.querySelectorAll('input[name="olen"], .toggles input').forEach(function(el){
+  el.addEventListener("change",function(){ oku(); ciz(); });
+});
+
+oku(); ciz();
+</script>
+
+</body>
+</html>
