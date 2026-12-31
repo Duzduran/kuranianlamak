@@ -292,8 +292,9 @@ function cocuklu(s,n){
   pay.cocukToplam = cocukBlok;
   pay.herOgul = s.ogul ? mul(cocukBlok,F(2,birim)) : F(0);
   pay.herKiz  = s.kiz  ? mul(cocukBlok,F(1,birim)) : F(0);
-  pay.herEk = nk ? dv(pay.kardes,F(nk)) : F(0);
-  pay.herKk = nk ? dv(pay.kardes,F(nk)) : F(0);
+  var kbr = 2*s.ek + s.kk;
+  pay.herEk = s.ek ? mul(pay.kardes,F(2,kbr)) : F(0);
+  pay.herKk = s.kk ? mul(pay.kardes,F(1,kbr)) : F(0);
   pay.n=n; pay.B=B; pay.blok=blok; pay.dusen=dusen;
   pay.kapsam="tam"; pay.eksik=""; pay.cocuklu=true; pay.dal="cocuklu";
   return pay;
@@ -356,7 +357,11 @@ function cocuksuz(s){
       pay.eksik = "Miras bırakan kadının çocuksuz durumunda derste yalnızca kocası, babası ve annesinin birlikte bulunduğu kadro işlendi.";
     }
   }
-  if(nk){ pay.herEk = dv(pay.kardes,F(nk)); pay.herKk = dv(pay.kardes,F(nk)); }
+  if(nk){
+    var kbr2 = 2*s.ek + s.kk;
+    pay.herEk = s.ek ? mul(pay.kardes,F(2,kbr2)) : F(0);
+    pay.herKk = s.kk ? mul(pay.kardes,F(1,kbr2)) : F(0);
+  }
   return pay;
 }
 
@@ -376,13 +381,26 @@ function aciklama(ad,r,s){
       return {t:"HESAP",x:"Blok ("+txt(r.blok)+") × anahtarın "+(E?"3/12":"9/18")+" payı."};
     }
     if(ad==="kardes") return {t:"HESAP",x:"Payı ayette söylenmeyen tek sınıf. Blok ("+txt(r.blok)+") × "+(E?"1/12":"1/18")+"."};
-    if(ad==="cocuk"){
+    if(ad==="ek"||ad==="kk") return {t:"HESAP",x:"Kardeş bloğu: blok ("+txt(r.blok)+") × "+(E?"1/12":"1/18")+" = "+txt(r.kardes)+". "+((s.ek&&s.kk)
+      ? "Blok içindeki bölüşme Nisâ 176'nın ölçüsüyle: erkeğe iki dişi payı."
+      : "Kardeşler arasında eşit bölünür.")};
+    if(ad==="ogul"||ad==="kiz"){
       var kume = r.n===1 ? "Müfred küme." : r.n===2 ? "Tesniye küme." : "Cem-i küme.";
-      var base = r.n===1 ? " Nisâ 11: tek bir kız ise mirasın yarısı onundur."
+      var base = r.n===1 ? " Nisâ 11 tek bir kız için mirasın yarısını verir; tek çocuk bloğu da yarımdır."
                : r.n===2 ? " Ayet iki çocuk için ayrı rakam vermez; iki ucun ortalaması: (1/2 + 2/3) ÷ 2 = 7/12."
                          : " Nisâ 11: ikiden fazla iseler onlara üçte iki.";
-      var ek = r.dusen.length ? " Bulunmayan mirasçıların payı da çocuklara eklendi." : "";
-      return {t:(r.n===2?"HESAP":"AYET"), x:kume+base+ek};
+      var ek = r.dusen.length ? " Bulunmayan mirasçıların payı da eklenince blok "+txt(r.cocukToplam)+" oldu." : "";
+      var birim = 2*s.ogul + s.kiz, pay = (ad==="ogul") ? 2 : 1;
+      var kisi = (ad==="ogul") ? s.ogul : s.kiz;
+      var sonuc = txt((ad==="ogul") ? r.herOgul : r.herKiz);
+      var bol = "";
+      if(s.ogul && s.kiz){
+        bol = " Blok içinde her oğul 2, her kız 1 birim; toplam "+birim+" birim: "+
+              txt(r.cocukToplam)+" × "+pay+"/"+birim+" = "+sonuc+".";
+      } else if(kisi > 1){
+        bol = " Blok "+kisi+" çocuk arasında eşit bölünür: "+txt(r.cocukToplam)+" ÷ "+kisi+" = "+sonuc+".";
+      }
+      return {t:(r.n===2?"HESAP":"AYET"), x:kume+base+ek+bol};
     }
   }
   if(r.dal==="nisa176"){
@@ -406,9 +424,11 @@ function aciklama(ad,r,s){
       ? {t:"HESAP",x:"Baba ve anne olmadığı için kalanı eş alır."}
       : {t:"AYET",x:E?"Nisâ 12: çocuğunuz yoksa karınıza dörtte bir.":"Nisâ 12: çocuğu yoksa size yarısı."};
     if(ad==="baba") return {t:"HESAP",x:"Ayet babanın payını yazmaz; kalandan bulunur."};
-    if(ad==="ek"||ad==="kk") return {t:"AYET",x:(s.ek+s.kk)===1
+    if(ad==="ek"||ad==="kk") return {t:((s.ek&&s.kk)?"HESAP":"AYET"),x:(s.ek+s.kk)===1
       ? "Nisâ 12: kelâle durumunda bir erkek veya bir kız kardeşe altıda bir."
-      : "Nisâ 12: kardeşler bundan çoksa üçte birine ortaktırlar."};
+      : (s.ek&&s.kk)
+        ? "Blok Nisâ 12'den: kardeşler bundan çoksa üçte birine ortaktırlar — toplam "+txt(r.kardes)+". Blok içindeki bölüşme Nisâ 176'nın ölçüsüyle: erkeğe iki dişi payı."
+        : "Nisâ 12: kardeşler bundan çoksa üçte birine ortaktırlar."};
   }
   if(r.dal==="kadin"){
     if(ad==="es") return {t:"AYET",x:"Nisâ 12: karınızın çocuğu yoksa bıraktığının yarısı sizindir."};
@@ -446,15 +466,13 @@ function ciz(){
   b.innerHTML = '<span class="setbadge">'+etiket+'</span>';
 
   var satir = [];
-  if(st.ogul) satir.push({ad:"cocuk",key:"ogul",isim:"Her oğul"+(st.ogul>1?" (×"+st.ogul+")":""),f:r.herOgul,adet:st.ogul});
-  if(st.kiz)  satir.push({ad:"cocuk",key:"kiz", isim:"Her kız"+(st.kiz>1?" (×"+st.kiz+")":""), f:r.herKiz, adet:st.kiz});
+  if(st.ogul) satir.push({ad:"ogul",key:"ogul",isim:"Her oğul"+(st.ogul>1?" (×"+st.ogul+")":""),f:r.herOgul,adet:st.ogul});
+  if(st.kiz)  satir.push({ad:"kiz", key:"kiz", isim:"Her kız"+(st.kiz>1?" (×"+st.kiz+")":""), f:r.herKiz, adet:st.kiz});
   satir.push({ad:"anne",key:"anne",isim:"Annesi",f:r.anne,adet:1,yok:!st.anne});
   satir.push({ad:"baba",key:"baba",isim:"Babası",f:r.baba,adet:1,yok:!st.baba});
   satir.push({ad:"es",key:"es",isim:E?"Karısı":"Kocası",f:r.es,adet:1,yok:!st.es});
   if(nk===0){
     satir.push({ad:"kardes",key:"ek",isim:"Kardeş(ler)i",f:F(0),adet:0,yok:true});
-  } else if(r.cocuklu || (r.dal!=="nisa176" && !(st.ek && st.kk))){
-    satir.push({ad:"kardes",key:"ek",isim:"Kardeş(ler)i (×"+nk+")",f:r.kardes,adet:1});
   } else {
     if(st.ek) satir.push({ad:"ek",key:"ek",isim:"Her erkek kardeş"+(st.ek>1?" (×"+st.ek+")":""),f:r.herEk,adet:st.ek});
     if(st.kk) satir.push({ad:"kk",key:"kk",isim:"Her kız kardeş"+(st.kk>1?" (×"+st.kk+")":""),f:r.herKk,adet:st.kk});
