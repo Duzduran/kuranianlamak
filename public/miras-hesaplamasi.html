@@ -466,16 +466,16 @@ function ciz(){
   b.innerHTML = '<span class="setbadge">'+etiket+'</span>';
 
   var satir = [];
-  if(st.ogul) satir.push({ad:"ogul",key:"ogul",isim:"Her oğul"+(st.ogul>1?" (×"+st.ogul+")":""),f:r.herOgul,adet:st.ogul});
-  if(st.kiz)  satir.push({ad:"kiz", key:"kiz", isim:"Her kız"+(st.kiz>1?" (×"+st.kiz+")":""), f:r.herKiz, adet:st.kiz});
+  if(st.ogul) satir.push({ad:"ogul",key:"ogul",cog:"Oğullar",isim:"Her oğul"+(st.ogul>1?" (×"+st.ogul+")":""),f:r.herOgul,adet:st.ogul});
+  if(st.kiz)  satir.push({ad:"kiz", key:"kiz", cog:"Kızlar", isim:"Her kız"+(st.kiz>1?" (×"+st.kiz+")":""), f:r.herKiz, adet:st.kiz});
   satir.push({ad:"anne",key:"anne",isim:"Annesi",f:r.anne,adet:1,yok:!st.anne});
   satir.push({ad:"baba",key:"baba",isim:"Babası",f:r.baba,adet:1,yok:!st.baba});
   satir.push({ad:"es",key:"es",isim:E?"Karısı":"Kocası",f:r.es,adet:1,yok:!st.es});
   if(nk===0){
     satir.push({ad:"kardes",key:"ek",isim:"Kardeş(ler)i",f:F(0),adet:0,yok:true});
   } else {
-    if(st.ek) satir.push({ad:"ek",key:"ek",isim:"Her erkek kardeş"+(st.ek>1?" (×"+st.ek+")":""),f:r.herEk,adet:st.ek});
-    if(st.kk) satir.push({ad:"kk",key:"kk",isim:"Her kız kardeş"+(st.kk>1?" (×"+st.kk+")":""),f:r.herKk,adet:st.kk});
+    if(st.ek) satir.push({ad:"ek",key:"ek",cog:"Erkek kardeşler",isim:"Her erkek kardeş"+(st.ek>1?" (×"+st.ek+")":""),f:r.herEk,adet:st.ek});
+    if(st.kk) satir.push({ad:"kk",key:"kk",cog:"Kız kardeşler",isim:"Her kız kardeş"+(st.kk>1?" (×"+st.kk+")":""),f:r.herKk,adet:st.kk});
   }
 
   /* payı olanlar önce, hayatta olmayanlar en alta */
@@ -518,8 +518,9 @@ function ciz(){
     if(x.yok || isZero(x.f)) return;
     var t = mul(x.f,F(x.adet)), w = 100*t.n/t.d, c = RENK[x.key]||"#7FA6A3";
     bar.insertAdjacentHTML("beforeend",'<i style="width:'+w+'%;background:'+c+'"></i>');
+    var etiket = (x.adet>1 && x.cog) ? x.cog+" ("+x.adet+")" : x.isim.replace(/ \(×\d+\)/,"");
     key.insertAdjacentHTML("beforeend",
-      '<span><b style="background:'+c+'"></b>'+x.isim.replace(/ \(×\d+\)/,"")+" "+txt(t)+'</span>');
+      '<span><b style="background:'+c+'"></b>'+etiket+" "+txt(t)+'</span>');
   });
   if(!tam){
     var bos = sub(F(1),tot);
