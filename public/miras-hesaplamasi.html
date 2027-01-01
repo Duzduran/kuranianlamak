@@ -123,6 +123,7 @@ tr.zero td{opacity:.4}
    padding:3px 7px;border-radius:5px;margin-right:7px;vertical-align:1px}
 .tag.ayet{background:var(--cream);color:var(--ink)}
 .tag.hesap{background:transparent;color:var(--muted);border:1px solid var(--line-strong)}
+.tag.disi{background:transparent;color:var(--muted);border:1px dashed var(--line-strong)}
 
 .flash{background:var(--warn-bg);border:1px solid var(--warn);border-radius:10px;
    padding:13px 15px;margin:18px 0 0;font-size:.87rem;line-height:1.5}
@@ -246,8 +247,8 @@ footer{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);
     Kelime esaslı birebir çeviri ve miras tabloları: <strong>Bilal Aksoy</strong> (emekli vergi müfettişi).
     Sunum ve ders: <strong>Psk. Serhat Çınar</strong>.<br>
     Bu araç, derslerde kurulan hesabın kural sistemini uygular. Sunumlardaki altı ana tablo, karışık çocuk
-    tablosu, çocuksuz tablolar, kelâle dosyasının yirmi dört tablosu (E-3 … E-26) ve kaynak dosyadaki alt
-    tablolarla karşılaştırılarak doğrulanmıştır.
+    tablosu, çocuksuz tablolar, miras bırakanın kadın olduğu çocuksuz kadroların tamamı, kelâle dosyasının
+    yirmi dört tablosu (E-3 … E-26) ve kaynak dosyadaki alt tablolarla karşılaştırılarak doğrulanmıştır.
   </footer>
 </div>
 
@@ -300,6 +301,21 @@ function cocuklu(s,n){
   return pay;
 }
 
+function nisa11Tablo(E, esVar, kardesVar){
+  /* Nisâ 11 alanı — anne ve baba yerinde. Önce ölen erkeğin tablosu kurulur;
+     ölen kadında eşin payı değişir ve kalan blok aynı oranla ölçeklenir. */
+  var mAnne = kardesVar ? F(1,6) : F(1,3);
+  var mKard = kardesVar ? F(1,6) : F(0);
+  var mEs   = esVar ? F(1,4) : F(0);
+  var mBaba = sub(sub(sub(F(1),mAnne),mKard),mEs);
+  if(E) return {anne:mAnne, kardes:mKard, baba:mBaba, es:mEs};
+  var es    = esVar ? F(1,2) : F(0);
+  var blok  = sub(F(1),es);
+  var mBlok = add(add(mAnne,mKard),mBaba);
+  return {anne:mul(dv(mAnne,mBlok),blok), kardes:mul(dv(mKard,mBlok),blok),
+          baba:mul(dv(mBaba,mBlok),blok), es:es};
+}
+
 function cocuksuz(s){
   var nk = s.ek + s.kk;
   var pay = {anne:F(0),baba:F(0),es:F(0),kardes:F(0),herEk:F(0),herKk:F(0),
@@ -316,46 +332,54 @@ function cocuksuz(s){
       pay.herEk = F(1,s.ek); pay.kardes = F(1);
     } else if(s.kk === 1){
       pay.herKk = F(1,2); pay.kardes = F(1,2); pay.kapsam = "kismi";
-      pay.eksik = "Kaynak tabloda (E-22) kalan yarı yalnızca \u201cKalan\u201d diye duruyor; sahibi yazılmamış.";
+      pay.eksik = "Nisâ 176 kız kardeşe mirasın yarısını veriyor; kalan yarı için ayet kimseyi adlandırmıyor (kaynak tabloda E-22 orası yalnızca \u201cKalan\u201d diye duruyor).";
     } else if(s.kk === 2){
       pay.herKk = F(1,3); pay.kardes = F(2,3); pay.kapsam = "kismi";
-      pay.eksik = "Kaynak (E-23) kalan üçte bir için \u201cen yakın akrabalar\u201d diyor, ama bunu kesin değil, değerlendirilebilir diye işaretliyor.";
+      pay.eksik = "Nisâ 176 iki kız kardeşe üçte ikiyi veriyor; kalan üçte bir için ayet kimseyi adlandırmıyor (kaynak tablo E-23).";
     } else {
       pay.herKk = dv(F(1),F(s.kk)); pay.kardes = F(1);
     }
     return pay;
   }
 
-  if(s.olen === "e"){
-    pay.dal = "erkek";
+  var E = (s.olen === "e");
+
+  /* Nisâ 11 alanı — anne ve baba ikisi de mirasçı; zincir kopmamış (kelâlesiz) */
+  if(s.anne && s.baba){
+    pay.dal = "nisa11";
+    var t11 = nisa11Tablo(E, s.es, nk>0);
+    pay.anne = t11.anne; pay.kardes = t11.kardes;
+    pay.baba = t11.baba; pay.es = t11.es;
+  }
+  /* Kelâle — anne veya baba zincirden koptu; tanımsız alanı Nisâ 12 tanımlıyor */
+  else {
+    pay.dal = "kelale";
     if(nk) pay.kardes = (nk===1) ? F(1,6) : F(1,3);     /* AYET Nisâ 12 */
     if(s.anne) pay.anne = (nk>=2) ? F(1,6) : F(1,3);     /* AYET Nisâ 11 — ihvetun çoğuldur */
-    if(s.es)   pay.es = F(1,4);                          /* AYET Nisâ 12 */
+    if(s.es)   pay.es = E ? F(1,4) : F(1,2);             /* AYET Nisâ 12 */
     var sahip = s.baba ? "baba" : (s.anne ? "anne" : (s.es ? "es" : null));
     if(!sahip){
       pay.kapsam = "kismi";
-      pay.eksik = "Bu kadroda kalanı alacak bir mirasçı sınıfı yok.";
+      pay.eksik = "Bu kadroda ayetin saydığı beş sınıftan hiç kimse yok.";
     } else {
       if(sahip !== "baba") pay[sahip] = F(0);
       var kalan = sub(sub(sub(sub(F(1),pay.anne),pay.es),pay.kardes),pay.baba);
       pay[sahip] = add(pay[sahip],kalan);
-      if(neg(pay[sahip])){
+      /* Babanın payı, kelâlesiz hâlindeki payının altına inemez. */
+      if(s.baba && nk){
+        var taban = nisa11Tablo(E, s.es, true).baba;
+        if(neg(sub(pay.baba,taban))){
+          pay.baba = taban;
+          pay.kardes = sub(sub(sub(F(1),pay.anne),pay.es),pay.baba);
+          pay.tabanUygulandi = true;
+        }
+      }
+      if(neg(pay[sahip]) || neg(pay.kardes)){
         pay.kapsam = "kismi";
         pay.eksik = "Bu kadro için paylar derste kurulan hesaba oturmuyor.";
       }
     }
     pay.kalanSahibi = sahip;
-  } else {
-    pay.dal = "kadin";
-    if(s.es) pay.es = F(1,2);                            /* AYET Nisâ 12 */
-    if(s.anne && s.baba && !nk && s.es){
-      var k2 = sub(F(1),pay.es);
-      pay.anne = mul(k2,F(4,9));
-      pay.baba = mul(k2,F(5,9));
-    } else {
-      pay.kapsam = "kismi";
-      pay.eksik = "Miras bırakan kadının çocuksuz durumunda derste yalnızca kocası, babası ve annesinin birlikte bulunduğu kadro işlendi.";
-    }
   }
   if(nk){
     var kbr2 = 2*s.ek + s.kk;
@@ -368,6 +392,9 @@ function cocuksuz(s){
 /* ---------- açıklamalar ---------- */
 function aciklama(ad,r,s){
   var E = s.olen==="e";
+  if(ad==="disi") return {t:"AYET DIŞI", x:"Ayet beş sınıf mirasçı sayar: çocuklar, anne, baba, eş ve kardeşler. "+
+    "Bu kadroda o beş sınıf tükendiği için kalan, onların dışındaki en yakın akrabalara \u2014 dede, nine ve benzeri \u2014 geçer. "+
+    "Ayet bu kişileri tek tek adlandırmaz; yalnızca saymanın burada bitmediğini gösterir."};
   if(r.cocuklu){
     var anah = E ? "4 : 4 : 3 : 1" : "4 : 4 : 9 : 1";
     if(ad==="anne"||ad==="baba"){
@@ -404,16 +431,42 @@ function aciklama(ad,r,s){
     }
   }
   if(r.dal==="nisa176"){
-    if(ad==="ek") return {t:(s.kk?"AYET":"HESAP"), x: s.kk
-      ? "Nisâ 176: kardeşler erkekler ve kadınlarsa, erkek için iki dişi payı."
-      : "Ayet erkek kardeşe ayrı bir rakam vermez; geriye başka mirasçı kalmadığı için miras ona kalır."};
-    if(ad==="kk") return {t:(s.ek || s.kk<=2) ? "AYET" : "HESAP", x: s.ek
-      ? "Nisâ 176: erkeğe iki dişi payı — kız kardeş bir birim alır."
-      : (s.kk===1 ? "Nisâ 176: çocuğu yoksa ve bir kız kardeşi varsa, mirasın yarısı onundur."
-         : s.kk===2 ? "Nisâ 176: kız kardeş iki taneyse mirasın üçte ikisi onlarındır."
-         : "Ayet üç ve daha fazla kız kardeş için ayrı bir rakam vermez; geriye başka mirasçı kalmadığı için miras onlara kalır.")};
+    /* Ayetin cümlesi iki yönü ayrı kuruyor: kız kardeşe rakam verilir (ölen erkek),
+       erkek kardeş için rakam verilmez, “onun mirasını alır” denir (ölen kadın). */
+    if(ad==="ek") return s.kk
+      ? {t:"AYET",x:"Nisâ 176: kardeşler erkekler ve kadınlarsa, erkek için iki dişi payı."}
+      : (E ? {t:"HESAP",x:"Ayetin bu cümlesi ölen kadının erkek kardeşi için kurulmuş. Ölen erkeğin erkek kardeşine ayet ayrı bir rakam vermez; geriye başka mirasçı kalmadığı için miras ona kalır."}
+           : {t:"AYET",x:"Nisâ 176: kız kardeşinin çocuğu yoksa onun mirasını o alır. Ayet burada rakam vermez, mirası bütünüyle erkek kardeş tarafına bağlar."+(s.ek>1?" Birden fazla erkek kardeş eşit bölüşür.":"")});
+    if(ad==="kk"){
+      if(s.ek) return {t:"AYET",x:"Nisâ 176: erkeğe iki dişi payı — kız kardeş bir birim alır."};
+      if(s.kk>=3) return {t:"HESAP",x:"Ayet üç ve daha fazla kız kardeş için ayrı bir rakam vermez; geriye başka mirasçı kalmadığı için miras onlara kalır."};
+      var cumle = (s.kk===1)
+        ? "çocuğu yoksa ve bir kız kardeşi varsa, bıraktığının yarısı onundur"
+        : "kız kardeş iki taneyse bıraktığının üçte ikisi onlarındır";
+      return E
+        ? {t:"AYET",x:"Nisâ 176: "+cumle+"."}
+        : {t:"HESAP",x:"Ayetin cümlesi ölen erkeğin kız kardeşi için kurulmuş: "+cumle+". Ölen kadının kız kardeşi için ayet ayrı bir rakam vermiyor; bu pay oradan türetiliyor."};
+    }
   }
-  if(r.dal==="erkek"){
+  if(r.dal==="nisa11"){
+    var esAd = E ? "karısı" : "kocası";
+    if(ad==="anne") return E
+      ? {t:"AYET",x:(s.ek+s.kk)
+          ? "Nisâ 11: çocuğu yoksa ve kardeşleri varsa anasına altıda bir."
+          : "Nisâ 11: çocuğu yoksa ve ana babası mirasçı olmuşsa anasına üçte bir."}
+      : {t:"HESAP",x:"Ayet ölen kadının anne babasına pay yazmaz. Nisâ 11'deki erkek tablosu kurulup kocanın payı yerleştiriliyor, kalan blok aynı oranla bölünüyor."};
+    if(ad==="baba") return {t:"HESAP",x:E
+      ? "Ayet babanın payını yazmaz; anne, kardeş ve "+esAd+" ayrıldıktan sonra kalandan bulunur."
+      : "Ayet yazmaz; erkek tablosundaki anne : baba oranı, kocadan kalan bloğa uygulanıyor."};
+    if(ad==="es") return {t:"AYET",x:E
+      ? "Nisâ 12: çocuğunuz yoksa karınıza dörtte bir."
+      : "Nisâ 12: çocuğu yoksa size yarısı."};
+    if(ad==="ek"||ad==="kk") return {t:"HESAP",x:(E
+      ? "Ayet kardeşlere burada doğrudan pay yazmaz. Kardeşler bulununca ananın payı üçte birden altıda bire iniyor; boşalan altıda bir kardeşlere kalıyor."
+      : "Ayet kardeşlere burada doğrudan pay yazmaz. Erkek tablosunda kardeşler bulununca ananın payı üçte birden altıda bire iner, boşalan altıda bir kardeşlere kalır; aynı oran kocadan kalan bloğa uygulanıyor.")
+      +((s.ek&&s.kk)?" Blok içindeki bölüşme Nisâ 176'nın ölçüsüyle: erkeğe iki dişi payı.":"")};
+  }
+  if(r.dal==="kelale"){
     var kalanmi = (r.kalanSahibi===ad);
     if(ad==="anne") return kalanmi
       ? {t:"HESAP",x:"Baba olmadığı için kalanı anne alır."}
@@ -423,17 +476,14 @@ function aciklama(ad,r,s){
     if(ad==="es") return kalanmi
       ? {t:"HESAP",x:"Baba ve anne olmadığı için kalanı eş alır."}
       : {t:"AYET",x:E?"Nisâ 12: çocuğunuz yoksa karınıza dörtte bir.":"Nisâ 12: çocuğu yoksa size yarısı."};
-    if(ad==="baba") return {t:"HESAP",x:"Ayet babanın payını yazmaz; kalandan bulunur."};
+    if(ad==="baba") return {t:"HESAP",x: r.tabanUygulandi
+      ? "Ayet babanın payını yazmaz. Kalan hesaplandığında kelâlesiz hâlindeki payının ("+txt(r.baba)+") altına düşüyordu; o seviyede tutuldu, fark kardeşlere kaldı."
+      : "Ayet babanın payını yazmaz; kalandan bulunur."};
     if(ad==="ek"||ad==="kk") return {t:((s.ek&&s.kk)?"HESAP":"AYET"),x:(s.ek+s.kk)===1
       ? "Nisâ 12: kelâle durumunda bir erkek veya bir kız kardeşe altıda bir."
       : (s.ek&&s.kk)
         ? "Blok Nisâ 12'den: kardeşler bundan çoksa üçte birine ortaktırlar — toplam "+txt(r.kardes)+". Blok içindeki bölüşme Nisâ 176'nın ölçüsüyle: erkeğe iki dişi payı."
         : "Nisâ 12: kardeşler bundan çoksa üçte birine ortaktırlar."};
-  }
-  if(r.dal==="kadin"){
-    if(ad==="es") return {t:"AYET",x:"Nisâ 12: karınızın çocuğu yoksa bıraktığının yarısı sizindir."};
-    if(ad==="anne") return {t:"HESAP",x:"Kocanın payından sonra kalan, anne : baba = 4 : 5 ile bölünür."};
-    if(ad==="baba") return {t:"HESAP",x:"Kocanın payından sonra kalanın 5/9'u."};
   }
   return {t:"HESAP",x:""};
 }
@@ -480,7 +530,18 @@ function ciz(){
 
   /* payı olanlar önce, hayatta olmayanlar en alta */
   var dolu = satir.filter(function(x){ return !(x.yok || isZero(x.f)); });
-  satir = dolu.concat(satir.filter(function(x){ return x.yok || isZero(x.f); }));
+  var bosSatir = satir.filter(function(x){ return x.yok || isZero(x.f); });
+
+  /* Ayetin saydığı beş sınıf kalanı kapatmıyorsa, kalanı alan satır —
+     yalnızca gerçekten kalan varsa görünür, sıfırla duran bir satır bırakılmaz. */
+  var verilen = F(0);
+  dolu.forEach(function(x){ verilen = add(verilen, mul(x.f,F(x.adet))); });
+  var kalanPay = sub(F(1),verilen);
+  if(!neg(kalanPay) && !isZero(kalanPay)){
+    dolu.push({ad:"disi",key:"disi",isim:"En yakın akrabalar (dede, nine\u2026)",
+               kisa:"En yakın akrabalar",f:kalanPay,adet:1,disi:true});
+  }
+  satir = dolu.concat(bosSatir);
 
   var P = 1;
   satir.forEach(function(x){ if(!isZero(x.f)) P = lcm(P, x.f.d); });
@@ -497,7 +558,7 @@ function ciz(){
       '<td class="sub">'+(isZero(x.f)?"—":(x.f.n*(P/x.f.d))+"/"+P)+'</td>'+
       '<td class="sub">'+(isZero(x.f)?"—":pct(x.f))+'</td>'+
       '<td class="note">'+(x.yok?'<em>Hayatta değil / yok.</em>'
-        :'<span class="tag '+(a.t==="AYET"?"ayet":"hesap")+'">'+a.t+'</span>'+a.x)+'</td>';
+        :'<span class="tag '+(a.t==="AYET"?"ayet":(a.t==="AYET DIŞI"?"disi":"hesap"))+'">'+a.t+'</span>'+a.x)+'</td>';
     tb.appendChild(tr);
   });
 
@@ -517,10 +578,13 @@ function ciz(){
   satir.forEach(function(x){
     if(x.yok || isZero(x.f)) return;
     var t = mul(x.f,F(x.adet)), w = 100*t.n/t.d, c = RENK[x.key]||"#7FA6A3";
-    bar.insertAdjacentHTML("beforeend",'<i style="width:'+w+'%;background:'+c+'"></i>');
-    var etiket = (x.adet>1 && x.cog) ? x.cog+" ("+x.adet+")" : x.isim.replace(/ \(×\d+\)/,"");
+    var dolgu = x.disi
+      ? 'repeating-linear-gradient(45deg,var(--line-strong),var(--line-strong) 4px,transparent 4px,transparent 8px)'
+      : c;
+    bar.insertAdjacentHTML("beforeend",'<i style="width:'+w+'%;background:'+dolgu+'"></i>');
+    var etiket = x.kisa || ((x.adet>1 && x.cog) ? x.cog+" ("+x.adet+")" : x.isim.replace(/ \(×\d+\)/,""));
     key.insertAdjacentHTML("beforeend",
-      '<span><b style="background:'+c+'"></b>'+etiket+" "+txt(t)+'</span>');
+      '<span><b style="background:'+dolgu+'"></b>'+etiket+" "+txt(t)+'</span>');
   });
   if(!tam){
     var bos = sub(F(1),tot);
@@ -531,8 +595,11 @@ function ciz(){
 
   var fl = document.getElementById("flash"), msg = "";
   if(r.kapsam === "kismi"){
-    msg = '<strong>Bu kadro derste tek tek işlenmedi.</strong><br>'+r.eksik+
-          ' Ayet etiketli paylar geçerlidir; kalanın dağıtımı için Bilal Bey\'in tablolarına bakılmalıdır.';
+    msg = '<strong>Kalan, ayetin saydığı beş sınıfın dışına çıkıyor.</strong><br>'+r.eksik+
+          ' Beş sınıf burada tükendiği için kalan, onların dışındaki en yakın akrabalara (dede, nine ve benzeri) kalır;'+
+          ' tabloya taralı satır olarak eklendi. Bu durum yalnızca kardeş tarafı tamamen kız olduğunda,'+
+          ' bir ya da iki kız kardeşte \u2014 bir de hiç mirasçı seçilmediğinde \u2014 doğar;'+
+          ' araya bir erkek kardeş girdiğinde ayet toplamı kendisi kapatır.';
   } else if(r.dusen && r.dusen.length){
     var li = r.dusen.map(function(d){
       var ad = {anne:"Annesi",baba:"Babası",es:(E?"Karısı":"Kocası"),kardes:"Kardeşi"}[d.ad];
@@ -541,11 +608,10 @@ function ciz(){
     msg = '<strong>Bulunmayan mirasçıların payı çocuklara geçti.</strong><ul>'+li+'</ul>'+
           'Bu payların hepsi "bir çocuk olması" şartına bağlıdır; çocuk var olduğu sürece diğer mirasçılar ayetteki paylarından fazlasını alamaz.';
   }
-  if(!r.cocuklu && r.dal==="erkek" && st.anne && st.baba && st.es && nk){
+  if(r.tabanUygulandi){
     msg += (msg ? '<br><br>' : '') +
-      '<strong>İki kaynak bu kadroda ayrışıyor.</strong> Dersteki A-2 sütunu babaya 5/12, anneye 1/6 ve kardeşe 1/6 veriyor. ' +
-      'Buradaki rakamlar ise kelâle dosyasının E tablolarından geliyor: kardeş payını Nisâ 12 belirliyor ' +
-      '(tek kardeşe 1/6, birden fazlaysa 1/3) ve anne ancak birden fazla kardeş varsa altıda bire iniyor. Sorulacak yer burası.';
+      '<strong>Babanın payına taban uygulandı.</strong> Kelâle hesabında kardeşlere Nisâ 12\'nin oranı verilseydi babanın payı, ' +
+      'kelâlesiz hâlindeki payının altına düşecekti. Baba o seviyede tutuldu, kalan kardeşlere bırakıldı.';
   }
   fl.innerHTML = msg ? '<div class="flash">'+msg+'</div>' : "";
   yontem();
@@ -572,17 +638,18 @@ function yontem(){
   '<h3>4 · Bulunmayan mirasçı</h3>'+
   '<p>Anne, baba, eş ve kardeşin payları "bir çocuk olması" şartına bağlıdır; çocuk var olduğu sürece bu paylardan fazlasını alamazlar. Bu yüzden bunlardan biri yoksa payı diğerlerine değil <em>çocuklara</em> geçer.</p>'+
 
-  '<h3>5 · Çocuk yoksa</h3>'+
-  '<p>Kardeşlerin payını Nisâ 12 verir: tek kardeşe <code>1/6</code>, birden fazlaysa ortaklaşa <code>1/3</code>. Anneye Nisâ 11 üçte bir verir; <em>kardeşleri</em> varsa altıda bire iner. Ayetteki <em>ihvetun</em> çoğuldur, bu yüzden tek kardeşte anne üçte birde kalır. Eşe dörtte bir — ayette.</p>'+
-  '<p>Babanın payını ayet yazmaz, kalandan bulunur. Baba yoksa kalanı anne, o da yoksa eş alır. Miras bırakan kadınsa kocaya yarım (ayette), kalan anne ile baba arasında <code>4 : 5</code> ile bölünür.</p>'+
+  '<h3>5 · Çocuk yoksa: iki ayrı alan</h3>'+
+  '<p>Nisâ 11 çocuksuzluk için üçlü bir zincir kurar: <em>anne — baba — kardeşler</em>. Kardeşler bu zincirden koparsa anne babanın tanımı yerinde kalır. Ama anne ya da baba koparsa tanımsız bir alan doğar; o alanı Nisâ 12, devamında da Nisâ 176 tanımlar. Eş bu zincirde hiç geçmez: <em>Nisâ 11 boyunca eş kelimesi bir kez bile kullanılmaz</em>, ilk kez Nisâ 12\'de çıkar. Bu yüzden eşin bulunmaması kelâle doğurmaz.</p>'+
+  '<p><strong>Anne ve baba yerindeyse</strong> hesap Nisâ 11 alanındadır. Anneye üçte bir; kardeşler varsa altıda bir, boşalan altıda bir kardeşlere kalır. Eşe ayetin payı verilir, kalanı baba alır. Burada kardeş sayısı sonucu değiştirmez. Miras bırakan kadınsa aynı tablo kurulur, kocanın payı yerleştirilir ve kalan blok aynı oranla ölçeklenir.</p>'+
+  '<p><strong>Anne veya baba yoksa</strong> kelâle alanına geçilir ve kardeşlerin payını Nisâ 12 verir: tek kardeşe <code>1/6</code>, birden fazlaysa ortaklaşa <code>1/3</code>. Anne ancak iki ve daha fazla kardeşte altıda bire iner, çünkü ayetteki <em>ihvetun</em> çoğuldur. Kalanı baba, o yoksa anne, o da yoksa eş alır. Babanın payı, kelâlesiz hâlindeki payının altına inmez; inecek olursa o seviyede tutulur ve fark kardeşlere kalır.</p>'+
 
   '<h3>6 · Kelâle — yalnız kardeşler (Nisâ 176)</h3>'+
   '<p>Ne çocuk, ne anne baba, ne eş varsa Nisâ 176 devreye girer: bir kız kardeşe <code>1/2</code>, iki kız kardeşe <code>2/3</code>, kardeşler erkekli kızlı ise erkeğe iki dişi payı. Yalnız erkek kardeşe ve üç ve üzeri kız kardeşe ayet ayrı bir rakam vermez; geriye başka mirasçı kalmadığı için miras onlara kalır.</p>'+
   '<p>Bir ve iki kız kardeş durumunda ayetin verdiği paydan geriye kalan açıkta kalır. Kaynak tablo bir kız kardeşte kalanı yalnızca "Kalan" diye gösterir, sahibini yazmaz; iki kız kardeşte "en yakın akrabalar" der ama bunu kesin değil, değerlendirilebilir diye işaretler. Araç bu iki durumda rakam uydurmaz, açıkça söyler.</p>'+
 
   '<h3>Doğrulama</h3>'+
-  '<p>Buradaki kurallar iki dersteki altı ana tabloyu (erkek ve kadın × müfred, tesniye, cem-i), karışık çocuk tablosunu, çocuksuz tabloları, kelâle dosyasının yirmi dört tablosunu (E-3 … E-26) ve kaynak dosyadaki alt tabloları birebir üretir. Ayrıca binlerce mirasçı kombinasyonunda toplamın tam 1 çıktığı ve her oğlun payının her kızın tam iki katı olduğu denetlenmiştir.</p>'+
-  '<p>Tek ayrışma, miras bırakan erkeğin çocuğu yokken annesi, babası, eşi ve kardeşi birlikte bulunduğu kadrodadır: dersteki A-2 sütunu ile kelâle dosyasının kuralları aynı sonucu vermiyor. Araç o kadroda kelâle dosyasını izler ve farkı ekranda söyler.</p>';
+  '<p>Buradaki kurallar iki dersteki altı ana tabloyu (erkek ve kadın × müfred, tesniye, cem-i), karışık çocuk tablosunu, çocuksuz tabloları, miras bırakanın kadın olduğu çocuksuz kadroların tamamını, kelâle dosyasının yirmi dört tablosunu (E-3 … E-26) ve kaynak dosyadaki alt tabloları birebir üretir. Ayrıca binlerce mirasçı kombinasyonunda toplamın tam 1 çıktığı ve her oğlun payının her kızın tam iki katı olduğu denetlenmiştir.</p>'+
+  '<p>Daha önce A-2 sütunu ile kelâle dosyasının ayrıştığı düşünülen kadro, iki alanın ayrımı netleşince çözüldü: A-2 kelâlesiz alanın tablosu, E tabloları ise kelâle alanının. İkisi çelişmiyor, ayrı kategoriler.</p>';
 }
 
 document.querySelectorAll('[data-step]').forEach(function(btn){
